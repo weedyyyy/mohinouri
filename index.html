@@ -1,0 +1,2385 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BATIDESERT - Construction & Renovation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --sand: #C4A265;
+            --sand-light: #D4B87A;
+            --sand-pale: #F2E8D5;
+            --copper: #B87333;
+            --copper-glow: #D4943A;
+            --earth: #3D2B1F;
+            --earth-deep: #2A1D14;
+            --slate: #1B1B1F;
+            --slate-mid: #2C2C32;
+            --concrete: #8A8A8E;
+            --cream: #FAF6F0;
+            --cream-dark: #EDE6DA;
+            --white: #FFFFFF;
+            --black: #0D0D0F;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            color: var(--slate);
+            line-height: 1.6;
+            background: var(--cream);
+            overflow-x: hidden;
+        }
+
+        /* Grain overlay */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            background-repeat: repeat;
+            background-size: 256px 256px;
+        }
+
+        /* Reveal animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-left {
+            opacity: 0;
+            transform: translateX(-60px);
+            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal-left.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .reveal-right {
+            opacity: 0;
+            transform: translateX(60px);
+            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal-right.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* ==================== NAVIGATION ==================== */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 0 3rem;
+            transition: all 0.4s ease;
+            background: transparent;
+        }
+
+        nav.scrolled {
+            background: rgba(27, 27, 31, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 80px;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            position: relative;
+        }
+
+        .nav-logo img {
+            height: 42px;
+            width: auto;
+            filter: brightness(0) invert(1);
+            transition: filter 0.3s;
+        }
+
+        .nav-logo:hover img {
+            filter: brightness(1.1) saturate(1.2);
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 0.25rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: rgba(255,255,255,0.7);
+            font-weight: 500;
+            font-size: 0.85rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            padding: 0.5rem 1rem;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 1px;
+            background: var(--sand);
+            transition: all 0.3s;
+            transform: translateX(-50%);
+        }
+
+        .nav-links a:hover {
+            color: var(--sand);
+        }
+
+        .nav-links a:hover::after {
+            width: 60%;
+        }
+
+        .nav-toggle {
+            display: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.5rem;
+            z-index: 1001;
+        }
+
+        .nav-toggle span {
+            display: block;
+            width: 28px;
+            height: 2px;
+            background: var(--white);
+            margin: 6px 0;
+            transition: 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            transform-origin: center;
+        }
+
+        .nav-toggle.active span:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 6px);
+        }
+
+        .nav-toggle.active span:nth-child(2) {
+            opacity: 0;
+            transform: scaleX(0);
+        }
+
+        .nav-toggle.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(5px, -6px);
+        }
+
+        /* ==================== HERO ==================== */
+        .hero {
+            min-height: 100vh;
+            background: var(--slate);
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            padding: 0;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(160deg, rgba(13,13,15,0.88) 0%, rgba(27,27,31,0.82) 40%, rgba(44,44,50,0.85) 100%),
+                url('images/galary/c1701a96-a332-4767-bf3b-47b35f71b4ae.jpg') center/cover no-repeat;
+            background-blend-mode: normal;
+        }
+
+        .hero-bg::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 80% 60% at 70% 40%, rgba(196, 162, 101, 0.15) 0%, transparent 70%),
+                radial-gradient(ellipse 50% 80% at 20% 80%, rgba(184, 115, 51, 0.1) 0%, transparent 60%);
+        }
+
+        /* Geometric desert pattern */
+        .hero-pattern {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 50%;
+            height: 100%;
+            opacity: 0.04;
+            background-image:
+                repeating-linear-gradient(45deg, transparent, transparent 40px, var(--sand) 40px, var(--sand) 41px),
+                repeating-linear-gradient(-45deg, transparent, transparent 40px, var(--sand) 40px, var(--sand) 41px);
+        }
+
+        .hero-diagonal {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 120px;
+            background: var(--cream);
+            clip-path: polygon(0 100%, 100% 0, 100% 100%);
+            z-index: 2;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 3;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 8rem 3rem 10rem;
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 4rem;
+            align-items: center;
+            width: 100%;
+        }
+
+        .hero-text {
+            position: relative;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(196, 162, 101, 0.1);
+            color: var(--sand);
+            padding: 0.6rem 1.5rem;
+            border-radius: 2px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 2rem;
+            border-left: 3px solid var(--copper);
+        }
+
+        .hero-badge::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--copper);
+            animation: pulse-dot 2s infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .hero-logo {
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .hero-logo img {
+            height: clamp(60px, 10vw, 100px);
+            width: auto;
+        }
+
+        .hero-subtitle {
+            font-size: 1rem;
+            color: var(--concrete);
+            margin-bottom: 1.5rem;
+            font-weight: 400;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+        }
+
+        .hero-desc {
+            font-size: 1.05rem;
+            color: rgba(255,255,255,0.5);
+            margin-bottom: 3rem;
+            max-width: 520px;
+            line-height: 1.8;
+            font-weight: 300;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1.25rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem 2.25rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            cursor: pointer;
+            border: none;
+            font-family: 'Outfit', sans-serif;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: var(--sand);
+            color: var(--earth-deep);
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary:hover {
+            background: var(--sand-light);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(196, 162, 101, 0.3);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--white);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--sand);
+            color: var(--sand);
+            transform: translateY(-2px);
+        }
+
+        /* Hero right side — stats tower */
+        .hero-stats-tower {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            overflow: hidden;
+        }
+
+        .tower-stat {
+            padding: 2rem 2.5rem;
+            background: rgba(27, 27, 31, 0.6);
+            backdrop-filter: blur(10px);
+            transition: all 0.4s;
+            position: relative;
+        }
+
+        .tower-stat::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: var(--copper);
+            transform: scaleY(0);
+            transition: transform 0.4s;
+        }
+
+        .tower-stat:hover::before {
+            transform: scaleY(1);
+        }
+
+        .tower-stat:hover {
+            background: rgba(196, 162, 101, 0.08);
+        }
+
+        .tower-stat .stat-number {
+            font-family: 'DM Serif Display', serif;
+            font-size: 2.5rem;
+            color: var(--sand);
+            line-height: 1;
+        }
+
+        .tower-stat .stat-label {
+            font-size: 0.75rem;
+            color: var(--concrete);
+            margin-top: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* ==================== SECTIONS COMMON ==================== */
+        section {
+            padding: 7rem 3rem;
+            position: relative;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--copper);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .section-label::before {
+            content: '';
+            width: 40px;
+            height: 1px;
+            background: var(--copper);
+        }
+
+        .section-header h2 {
+            font-family: 'DM Serif Display', serif;
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 400;
+            color: var(--earth-deep);
+            margin-bottom: 1rem;
+            line-height: 1.1;
+        }
+
+        .section-header p {
+            font-size: 1.05rem;
+            color: var(--concrete);
+            max-width: 560px;
+            line-height: 1.8;
+            font-weight: 300;
+        }
+
+        .section-header--center {
+            text-align: center;
+        }
+
+        .section-header--center p {
+            margin: 0 auto;
+        }
+
+        .section-header--center .section-label {
+            justify-content: center;
+        }
+
+        .section-header--center .section-label::before {
+            display: none;
+        }
+
+        /* ==================== ABOUT ==================== */
+        .about {
+            background: var(--cream);
+            overflow: hidden;
+        }
+
+        .about-image {
+            position: relative;
+            overflow: hidden;
+            margin-top: 3.5rem;
+            margin-bottom: 4rem;
+            height: 400px;
+        }
+
+        .about-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .about-image::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, var(--cream) 0%, transparent 30%, transparent 70%, var(--cream) 100%);
+        }
+
+        .about-image-label {
+            position: absolute;
+            bottom: 1.5rem;
+            left: 1.5rem;
+            background: var(--earth-deep);
+            color: var(--sand);
+            padding: 0.6rem 1.25rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            z-index: 1;
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5rem;
+            align-items: start;
+        }
+
+        .about-text h3 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.6rem;
+            color: var(--earth-deep);
+            margin-bottom: 1.5rem;
+            font-weight: 400;
+        }
+
+        .about-text p {
+            color: var(--concrete);
+            margin-bottom: 1.25rem;
+            font-size: 0.98rem;
+            line-height: 1.9;
+            font-weight: 300;
+        }
+
+        .about-text strong {
+            color: var(--copper);
+            font-weight: 600;
+        }
+
+        .about-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1px;
+            background: var(--cream-dark);
+            border: 1px solid var(--cream-dark);
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 2.25rem 1.75rem;
+            text-align: center;
+            transition: all 0.4s;
+            position: relative;
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: var(--copper);
+            transition: all 0.4s;
+            transform: translateX(-50%);
+        }
+
+        .stat-card:hover::after {
+            width: 40%;
+        }
+
+        .stat-card:hover {
+            background: var(--cream);
+        }
+
+        .stat-card .stat-number {
+            font-family: 'DM Serif Display', serif;
+            font-size: 2.8rem;
+            color: var(--sand);
+            line-height: 1;
+        }
+
+        .stat-card .stat-label {
+            font-size: 0.7rem;
+            color: var(--concrete);
+            margin-top: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 500;
+        }
+
+        /* ==================== SERVICES ==================== */
+        .services {
+            background: var(--white);
+            position: relative;
+        }
+
+        .services::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 300px;
+            height: 300px;
+            opacity: 0.03;
+            background-image:
+                repeating-linear-gradient(45deg, transparent, transparent 20px, var(--earth) 20px, var(--earth) 21px),
+                repeating-linear-gradient(-45deg, transparent, transparent 20px, var(--earth) 20px, var(--earth) 21px);
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1px;
+            background: var(--cream-dark);
+            border: 1px solid var(--cream-dark);
+            margin-top: 3.5rem;
+        }
+
+        .service-card {
+            background: var(--white);
+            padding: 2.5rem 2rem;
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            cursor: default;
+        }
+
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--copper), var(--sand));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .service-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .service-card:hover {
+            background: var(--cream);
+        }
+
+        .service-number {
+            font-family: 'DM Serif Display', serif;
+            font-size: 3rem;
+            color: var(--cream-dark);
+            line-height: 1;
+            margin-bottom: 1.5rem;
+            transition: color 0.4s;
+        }
+
+        .service-card:hover .service-number {
+            color: var(--sand-pale);
+        }
+
+        .service-card h3 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.15rem;
+            color: var(--earth-deep);
+            margin-bottom: 0.75rem;
+            font-weight: 400;
+            line-height: 1.3;
+        }
+
+        .service-card p {
+            font-size: 0.88rem;
+            color: var(--concrete);
+            line-height: 1.8;
+            font-weight: 300;
+        }
+
+        /* ==================== CTA BANNER ==================== */
+        .cta-banner {
+            position: relative;
+            height: 450px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .cta-banner img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .cta-banner::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(42, 29, 20, 0.88) 0%, rgba(27, 27, 31, 0.82) 100%);
+            z-index: 1;
+        }
+
+        .cta-content {
+            position: relative;
+            z-index: 2;
+            max-width: 700px;
+            padding: 2rem;
+        }
+
+        .cta-content h2 {
+            font-family: 'DM Serif Display', serif;
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+            color: var(--white);
+            font-weight: 400;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .cta-content p {
+            color: rgba(255,255,255,0.6);
+            font-size: 1.05rem;
+            font-weight: 300;
+            margin-bottom: 2rem;
+            line-height: 1.8;
+        }
+
+        .cta-stats {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-top: 2.5rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .cta-stat {
+            text-align: center;
+        }
+
+        .cta-stat-number {
+            font-family: 'DM Serif Display', serif;
+            font-size: 2.2rem;
+            color: var(--sand);
+            line-height: 1;
+        }
+
+        .cta-stat-label {
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.4);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 0.5rem;
+            font-weight: 500;
+        }
+
+        @media (max-width: 968px) {
+            .cta-banner {
+                height: 500px;
+            }
+
+            .cta-stats {
+                gap: 2rem;
+                flex-wrap: wrap;
+            }
+        }
+
+        /* ==================== EQUIPMENT ==================== */
+        .equipment {
+            background: var(--earth-deep);
+            color: var(--white);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .equipment::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(180deg, var(--earth-deep) 0%, rgba(42, 29, 20, 0.92) 50%, var(--earth-deep) 100%),
+                url('images/galary/WhatsApp Image 2026-02-09 at 8.08.51 PM.jpeg') center/cover no-repeat;
+            opacity: 0.35;
+        }
+
+        .equipment .section-header h2 {
+            color: var(--white);
+        }
+
+        .equipment .section-header p {
+            color: rgba(255,255,255,0.4);
+        }
+
+        .equipment .section-label {
+            color: var(--sand);
+        }
+
+        .equipment .section-label::before {
+            background: var(--sand);
+        }
+
+        .equipment-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 1px;
+            background: rgba(255,255,255,0.06);
+            margin-top: 3.5rem;
+        }
+
+        .equip-card {
+            background: var(--earth-deep);
+            padding: 2.25rem 1.5rem;
+            text-align: center;
+            transition: all 0.4s;
+            position: relative;
+        }
+
+        .equip-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(196, 162, 101, 0.08) 0%, transparent 100%);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .equip-card:hover::after {
+            opacity: 1;
+        }
+
+        .equip-card:hover {
+            background: rgba(196, 162, 101, 0.05);
+        }
+
+        .equip-number {
+            font-family: 'DM Serif Display', serif;
+            font-size: 2.8rem;
+            color: var(--sand);
+            line-height: 1;
+            position: relative;
+            z-index: 1;
+        }
+
+        .equip-label {
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.4);
+            margin-top: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 500;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ==================== METHODOLOGY ==================== */
+        .methodology {
+            background: var(--cream);
+            position: relative;
+        }
+
+        .methodology-layout {
+            display: grid;
+            grid-template-columns: 1fr 0.6fr;
+            gap: 3rem;
+            margin-top: 3.5rem;
+            align-items: start;
+        }
+
+        .methodology-image {
+            position: relative;
+            overflow: hidden;
+            height: 100%;
+            min-height: 400px;
+        }
+
+        .methodology-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .methodology-image::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, transparent 50%, rgba(250, 246, 240, 0.6) 100%);
+        }
+
+        .methodology-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .method-card {
+            display: flex;
+            gap: 1.5rem;
+            align-items: flex-start;
+            padding: 2rem;
+            background: var(--white);
+            border: 1px solid var(--cream-dark);
+            transition: all 0.4s;
+            position: relative;
+        }
+
+        .method-card:hover {
+            border-color: var(--sand-pale);
+            box-shadow: 0 20px 60px rgba(42, 29, 20, 0.06);
+            transform: translateY(-4px);
+        }
+
+        .method-step {
+            width: 48px;
+            height: 48px;
+            min-width: 48px;
+            background: var(--earth-deep);
+            color: var(--sand);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.3rem;
+            transition: all 0.4s;
+        }
+
+        .method-card:hover .method-step {
+            background: var(--sand);
+            color: var(--earth-deep);
+        }
+
+        .method-card h4 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.1rem;
+            color: var(--earth-deep);
+            margin-bottom: 0.5rem;
+            font-weight: 400;
+        }
+
+        .method-card p {
+            font-size: 0.88rem;
+            color: var(--concrete);
+            line-height: 1.7;
+            font-weight: 300;
+        }
+
+        /* ==================== QSE ==================== */
+        .qse {
+            background: var(--white);
+            position: relative;
+        }
+
+        .qse-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 2rem;
+            margin-top: 3.5rem;
+        }
+
+        .qse-card {
+            text-align: center;
+            padding: 2.5rem 1.5rem;
+            position: relative;
+            transition: all 0.4s;
+        }
+
+        .qse-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 2px;
+            background: var(--cream-dark);
+            transition: all 0.4s;
+        }
+
+        .qse-card:hover::before {
+            width: 60px;
+            background: var(--copper);
+        }
+
+        .qse-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--cream);
+            border: 1px solid var(--cream-dark);
+            border-radius: 50%;
+            transition: all 0.4s;
+        }
+
+        .qse-icon svg {
+            width: 28px;
+            height: 28px;
+            stroke: var(--copper);
+            fill: none;
+            stroke-width: 1.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: all 0.4s;
+        }
+
+        .qse-card:hover .qse-icon {
+            background: var(--sand-pale);
+            border-color: var(--sand);
+            transform: scale(1.08);
+        }
+
+        .qse-card:hover .qse-icon svg {
+            stroke: var(--earth-deep);
+        }
+
+        .qse-card h4 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1rem;
+            color: var(--earth-deep);
+            margin-bottom: 0.5rem;
+            font-weight: 400;
+        }
+
+        .qse-card p {
+            font-size: 0.85rem;
+            color: var(--concrete);
+            line-height: 1.7;
+            font-weight: 300;
+        }
+
+        /* ==================== GALLERY ==================== */
+        .gallery {
+            background: var(--earth-deep);
+            color: var(--white);
+            overflow: hidden;
+        }
+
+        .gallery .section-header h2 {
+            color: var(--white);
+        }
+
+        .gallery .section-header p {
+            color: rgba(255,255,255,0.4);
+        }
+
+        .gallery .section-label {
+            color: var(--sand);
+        }
+
+        .gallery .section-label::before {
+            background: var(--sand);
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-auto-rows: 280px;
+            gap: 6px;
+            margin-top: 3.5rem;
+        }
+
+        .gallery-item {
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .gallery-item.tall {
+            grid-row: span 2;
+        }
+
+        .gallery-item.wide {
+            grid-column: span 2;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), filter 0.4s;
+            filter: brightness(0.85);
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.06);
+            filter: brightness(1);
+        }
+
+        .gallery-item::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, transparent 50%, rgba(13, 13, 15, 0.6) 100%);
+            opacity: 0;
+            transition: opacity 0.4s;
+            pointer-events: none;
+        }
+
+        .gallery-item:hover::after {
+            opacity: 1;
+        }
+
+        .gallery-item-label {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 1.25rem;
+            z-index: 2;
+            transform: translateY(10px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .gallery-item:hover .gallery-item-label {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .gallery-item-label span {
+            font-size: 0.7rem;
+            color: var(--sand);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+        }
+
+        /* Lightbox */
+        .lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(13, 13, 15, 0.96);
+            z-index: 10001;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            cursor: pointer;
+        }
+
+        .lightbox.active {
+            display: flex;
+        }
+
+        .lightbox img {
+            max-width: 90vw;
+            max-height: 85vh;
+            object-fit: contain;
+            cursor: default;
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            width: 48px;
+            height: 48px;
+            background: none;
+            border: 1px solid rgba(196, 162, 101, 0.3);
+            color: var(--sand);
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .lightbox-close:hover {
+            background: rgba(196, 162, 101, 0.1);
+            border-color: var(--sand);
+        }
+
+        .lightbox-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 48px;
+            height: 48px;
+            background: none;
+            border: 1px solid rgba(196, 162, 101, 0.3);
+            color: var(--sand);
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .lightbox-nav:hover {
+            background: rgba(196, 162, 101, 0.1);
+            border-color: var(--sand);
+        }
+
+        .lightbox-prev {
+            left: 2rem;
+        }
+
+        .lightbox-next {
+            right: 2rem;
+        }
+
+        @media (max-width: 968px) {
+            .gallery-grid {
+                grid-template-columns: repeat(2, 1fr);
+                grid-auto-rows: 220px;
+            }
+
+            .lightbox-nav {
+                display: none;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .gallery-grid {
+                grid-template-columns: 1fr;
+                grid-auto-rows: 250px;
+            }
+
+            .gallery-item.tall,
+            .gallery-item.wide {
+                grid-row: span 1;
+                grid-column: span 1;
+            }
+        }
+
+        /* ==================== PARTNERS ==================== */
+        .partners {
+            background: var(--earth-deep);
+            padding: 5rem 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .partners::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(196, 162, 101, 0.3), transparent);
+        }
+
+        .partners .section-header h2 {
+            color: var(--white);
+        }
+
+        .partners .section-header p {
+            color: rgba(255,255,255,0.4);
+        }
+
+        .partners .section-label {
+            color: var(--sand);
+        }
+
+        .partners .section-label::before {
+            display: none;
+        }
+
+        .partners-track {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4rem;
+            margin-top: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .partner-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            padding: 2.5rem 3rem;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+        }
+
+        .partner-item::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--sand);
+            transform: scaleX(0);
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .partner-item:hover {
+            background: rgba(196, 162, 101, 0.06);
+            border-color: rgba(196, 162, 101, 0.15);
+            transform: translateY(-4px);
+        }
+
+        .partner-item:hover::after {
+            transform: scaleX(1);
+        }
+
+        .partner-item img {
+            height: 70px;
+            width: auto;
+            object-fit: contain;
+            filter: grayscale(100%) brightness(1.5);
+            opacity: 0.6;
+            transition: all 0.5s;
+        }
+
+        .partner-item:hover img {
+            filter: grayscale(0%) brightness(1);
+            opacity: 1;
+        }
+
+        .partner-item span {
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.3);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 500;
+            transition: color 0.4s;
+        }
+
+        .partner-item:hover span {
+            color: var(--sand);
+        }
+
+        @media (max-width: 968px) {
+            .partners {
+                padding: 4rem 1.5rem;
+            }
+
+            .partners-track {
+                gap: 2rem;
+            }
+
+            .partner-item {
+                padding: 2rem;
+            }
+
+            .partner-item img {
+                height: 55px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .partners-track {
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+
+            .partner-item {
+                width: 100%;
+                padding: 2rem;
+            }
+        }
+
+        /* ==================== CONTACT ==================== */
+        .contact {
+            background: var(--slate);
+            color: var(--white);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .contact::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--sand), transparent);
+            opacity: 0.3;
+        }
+
+        .contact .section-header h2 {
+            color: var(--white);
+        }
+
+        .contact .section-header p {
+            color: rgba(255,255,255,0.4);
+        }
+
+        .contact .section-label {
+            color: var(--sand);
+        }
+
+        .contact .section-label::before {
+            background: var(--sand);
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 5rem;
+            margin-top: 3.5rem;
+        }
+
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1.25rem;
+        }
+
+        .contact-icon {
+            width: 48px;
+            height: 48px;
+            min-width: 48px;
+            background: rgba(196, 162, 101, 0.1);
+            border: 1px solid rgba(196, 162, 101, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+        }
+
+        .contact-item:hover .contact-icon {
+            background: rgba(196, 162, 101, 0.2);
+            border-color: var(--sand);
+        }
+
+        .contact-item h4 {
+            font-size: 0.7rem;
+            color: var(--sand);
+            margin-bottom: 0.4rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+        }
+
+        .contact-item p {
+            color: rgba(255,255,255,0.6);
+            font-size: 0.95rem;
+            font-weight: 300;
+            line-height: 1.6;
+        }
+
+        .contact-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+        }
+
+        .contact-form input,
+        .contact-form textarea {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            color: var(--white);
+            font-size: 0.92rem;
+            font-family: 'Outfit', sans-serif;
+            transition: all 0.3s;
+            font-weight: 300;
+        }
+
+        .contact-form input::placeholder,
+        .contact-form textarea::placeholder {
+            color: rgba(255,255,255,0.25);
+        }
+
+        .contact-form input:focus,
+        .contact-form textarea:focus {
+            outline: none;
+            border-color: var(--sand);
+            background: rgba(196, 162, 101, 0.04);
+        }
+
+        .contact-form textarea {
+            height: 140px;
+            resize: vertical;
+        }
+
+        .contact-form .btn-primary {
+            align-self: flex-start;
+            padding: 1rem 3rem;
+        }
+
+        /* ==================== FOOTER ==================== */
+        footer {
+            background: var(--black);
+            color: rgba(255,255,255,0.3);
+            padding: 2rem 3rem;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+        }
+
+        .footer-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        footer span {
+            color: var(--sand);
+        }
+
+        .footer-logo img {
+            height: 30px;
+            width: auto;
+            opacity: 0.5;
+            transition: opacity 0.3s;
+        }
+
+        .footer-logo img:hover {
+            opacity: 0.8;
+        }
+
+        .footer-line {
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, var(--copper), var(--sand), var(--copper));
+            opacity: 0.15;
+            margin-bottom: 1.5rem;
+        }
+
+        /* ==================== RESPONSIVE ==================== */
+        @media (max-width: 1200px) {
+            .services-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .equipment-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .qse-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 968px) {
+            nav {
+                padding: 0 1.5rem;
+            }
+
+            .nav-links {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(13, 13, 15, 0.98);
+                backdrop-filter: blur(30px);
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                gap: 0.5rem;
+                z-index: 999;
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .nav-links a {
+                font-size: 1.2rem;
+                padding: 1rem 2rem;
+                color: rgba(255,255,255,0.6);
+            }
+
+            .nav-toggle {
+                display: block;
+                position: relative;
+                z-index: 1001;
+            }
+
+            section {
+                padding: 5rem 1.5rem;
+            }
+
+            .hero-content {
+                grid-template-columns: 1fr;
+                padding: 7rem 1.5rem 8rem;
+                gap: 3rem;
+            }
+
+            .hero-logo img {
+                height: clamp(50px, 12vw, 70px);
+            }
+
+            .hero-stats-tower {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .about-grid {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+            }
+
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .equipment-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .methodology-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .methodology-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .methodology-image {
+                min-height: 300px;
+            }
+
+            .qse-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .contact-grid {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-inner {
+                flex-direction: column;
+                text-align: center;
+                gap: 0.5rem;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .hero-stats-tower {
+                grid-template-columns: 1fr;
+            }
+
+            .equipment-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .qse-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-card {
+                padding: 1.5rem 1rem;
+            }
+        }
+
+        /* ==================== SCROLL COUNTER ANIMATION ==================== */
+        .count-up {
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav id="mainNav">
+        <div class="nav-container">
+            <a href="#" class="nav-logo"><img src="assets/WhatsApp Image 2026-02-09 at 8.06.53 PM (1).png" alt="BATIDESERT"></a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#accueil">Accueil</a></li>
+                <li><a href="#apropos">A propos</a></li>
+                <li><a href="#services">Services</a></li>
+                <li><a href="#equipements">Equipements</a></li>
+                <li><a href="#methodologie">Methodologie</a></li>
+                <li><a href="#galerie">Galerie</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+            <button class="nav-toggle" id="navToggle" aria-label="Menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="accueil">
+        <div class="hero-bg"></div>
+        <div class="hero-pattern"></div>
+        <div class="hero-content">
+            <div class="hero-text">
+                <div class="hero-badge reveal">Hassi Messaoud &mdash; Ouargla</div>
+                <div class="hero-logo reveal" style="transition-delay: 0.1s"><img src="assets/WhatsApp Image 2026-02-09 at 8.06.53 PM (1).png" alt="BATIDESERT"></div>
+                <p class="hero-subtitle reveal" style="transition-delay: 0.2s">Construction & Renovation</p>
+                <p class="hero-desc reveal" style="transition-delay: 0.3s">Entreprise specialisee dans les travaux de construction, de renovation et de genie civil, operant en milieu desertique avec des competences techniques et organisationnelles de haut niveau.</p>
+                <div class="hero-buttons reveal" style="transition-delay: 0.4s">
+                    <a href="#contact" class="btn btn-primary">Demander un devis</a>
+                    <a href="#services" class="btn btn-outline">Nos services</a>
+                </div>
+            </div>
+            <div class="hero-stats-tower reveal-right" style="transition-delay: 0.3s">
+                <div class="tower-stat">
+                    <div class="stat-number">12+</div>
+                    <div class="stat-label">Domaines d'expertise</div>
+                </div>
+                <div class="tower-stat">
+                    <div class="stat-number">55</div>
+                    <div class="stat-label">Cabines Sahariennes</div>
+                </div>
+                <div class="tower-stat">
+                    <div class="stat-number">100+</div>
+                    <div class="stat-label">Engins & vehicules</div>
+                </div>
+                <div class="tower-stat">
+                    <div class="stat-number">QSD</div>
+                    <div class="stat-label">Qualite Securite Delais</div>
+                </div>
+            </div>
+        </div>
+        <div class="hero-diagonal"></div>
+    </section>
+
+    <!-- About Section -->
+    <section class="about" id="apropos">
+        <div class="container">
+            <div class="section-header reveal">
+                <div class="section-label">A propos</div>
+                <h2>Qui sommes-nous ?</h2>
+                <p>BATIDESERT dispose des competences techniques et organisationnelles necessaires a la realisation de projets complexes en milieu desertique.</p>
+            </div>
+            <div class="about-image reveal">
+                <img src="images/galary/WhatsApp Image 2026-02-09 at 10.01.51 PM.jpeg" alt="Batiment ENSP realise par BATIDESERT">
+                <div class="about-image-label">Nos chantiers</div>
+            </div>
+            <div class="about-grid">
+                <div class="about-text reveal-left">
+                    <h3>Expertise en milieu saharien</h3>
+                    <p>BATIDESERT Construction & Renovation est une entreprise specialisee dans les travaux de construction, de renovation et de genie civil. Nous operons notamment en milieu desertique, en nous adaptant aux contraintes techniques et environnementales specifiques de cette region.</p>
+                    <p>Notre organisation s'appuie sur un encadrement technique qualifie et le respect des exigences <strong>Qualite - Securite - Delais (QSD)</strong>, garantissant la fiabilite et la durabilite des ouvrages realises.</p>
+                </div>
+                <div class="about-stats reveal-right">
+                    <div class="stat-card">
+                        <div class="stat-number"><span class="count-up" data-target="12">0</span>+</div>
+                        <div class="stat-label">Domaines d'expertise</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number"><span class="count-up" data-target="55">0</span></div>
+                        <div class="stat-label">Cabines Sahariennes</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number"><span class="count-up" data-target="100">0</span>+</div>
+                        <div class="stat-label">Engins & vehicules</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">QSD</div>
+                        <div class="stat-label">Qualite Securite Delais</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section class="services" id="services">
+        <div class="container">
+            <div class="section-header section-header--center reveal">
+                <div class="section-label">Expertise</div>
+                <h2>Nos Domaines d'Intervention</h2>
+                <p>Des solutions completes pour tous vos projets de construction, renovation et fourniture</p>
+            </div>
+            <div class="services-grid">
+                <div class="service-card reveal" style="transition-delay: 0.05s">
+                    <div class="service-number">01</div>
+                    <h3>Construction & Renovation TCE</h3>
+                    <p>Realisation de batiments neufs et projets de renovation globale incluant gros oeuvre, second oeuvre et finitions pour ouvrages residentiels, industriels et administratifs.</p>
+                </div>
+                <div class="service-card reveal" style="transition-delay: 0.1s">
+                    <div class="service-number">02</div>
+                    <h3>Genie Civil & Beton Arme</h3>
+                    <p>Fondations superficielles et profondes, dallages industriels, voiles, poteaux, poutres, longrines, radiers et rehabilitation de structures existantes.</p>
+                </div>
+                <div class="service-card reveal" style="transition-delay: 0.15s">
+                    <div class="service-number">03</div>
+                    <h3>Terrassement & VRD</h3>
+                    <p>Terrassement general, plates-formes industrielles, travaux de voiries et reseaux divers, amenagements exterieurs et acces techniques.</p>
+                </div>
+                <div class="service-card reveal" style="transition-delay: 0.2s">
+                    <div class="service-number">04</div>
+                    <h3>Assainissement & Canalisations</h3>
+                    <p>Pose de canalisations eaux usees et pluviales, realisation de regards et fosses, rehabilitation et maintenance des reseaux existants.</p>
+                </div>
+                <div class="service-card reveal" style="transition-delay: 0.25s">
+                    <div class="service-number">05</div>
+                    <h3>Construction en Milieu Desertique</h3>
+                    <p>Batiments et maisons prefabriques, bases de vie, bureaux de chantier, locaux techniques, installations temporaires et modulaires.</p>
+                </div>
+                <div class="service-card reveal" style="transition-delay: 0.3s">
+                    <div class="service-number">06</div>
+                    <h3>Charpente Metallique & Soudure</h3>
+                    <p>Fabrication et montage de structures metalliques, soudure (arc, semi-automatique, TIG), renforcement et reparation de structures.</p>
+                </div>
+                <div class="service-card reveal" style="transition-delay: 0.35s">
+                    <div class="service-number">07</div>
+                    <h3>Peinture Industrielle & Finitions</h3>
+                    <p>Peinture interieure et exterieure, traitements anticorrosion, protection des surfaces, revetements et finitions techniques.</p>
+                </div>
+                <div class="service-card reveal" style="transition-delay: 0.4s">
+                    <div class="service-number">08</div>
+                    <h3>Electricite Generale</h3>
+                    <p>Installations electriques basse tension, eclairage interieur et exterieur, maintenance electrique et services associes.</p>
+                </div>
+                <div class="service-card reveal" style="transition-delay: 0.45s">
+                    <div class="service-number">09</div>
+                    <h3>Fourniture de Materiaux de Construction</h3>
+                    <p>Approvisionnement en gros de materiaux de construction, ceramique sanitaire et verre plat. Un stock disponible pour alimenter vos chantiers sans delai.</p>
+                </div>
+                <div class="service-card reveal" style="transition-delay: 0.5s">
+                    <div class="service-number">10</div>
+                    <h3>Equipements Electriques & Electroniques</h3>
+                    <p>Distribution en gros de tout type de materiel et equipements lies au domaine electrique et electronique pour vos installations.</p>
+                </div>
+                <div class="service-card reveal" style="transition-delay: 0.55s">
+                    <div class="service-number">11</div>
+                    <h3>Equipements Informatiques & Bureautique</h3>
+                    <p>Fourniture en gros d'equipements informatiques, machines de bureau et accessoires pour l'amenagement complet de vos locaux.</p>
+                </div>
+                <div class="service-card reveal" style="transition-delay: 0.6s">
+                    <div class="service-number">12</div>
+                    <h3>Produits de Nettoyage & Maintenance</h3>
+                    <p>Distribution de produits de nettoyage et de maintenance professionnelle et domestique pour l'entretien de vos installations.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Banner -->
+    <div class="cta-banner">
+        <img src="images/galary/WhatsApp Image 2026-02-09 at 8.09.14 PM.jpeg" alt="Chantier BATIDESERT">
+        <div class="cta-content reveal">
+            <h2>Des moyens a la hauteur de vos ambitions</h2>
+            <p>Un parc materiel complet et une equipe qualifiee pour mener a bien tous vos projets de construction en milieu desertique.</p>
+            <a href="#contact" class="btn btn-primary">Contactez-nous</a>
+            <div class="cta-stats">
+                <div class="cta-stat">
+                    <div class="cta-stat-number">100+</div>
+                    <div class="cta-stat-label">Engins</div>
+                </div>
+                <div class="cta-stat">
+                    <div class="cta-stat-number">55</div>
+                    <div class="cta-stat-label">Cabines</div>
+                </div>
+                <div class="cta-stat">
+                    <div class="cta-stat-number">12+</div>
+                    <div class="cta-stat-label">Domaines</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Equipment Section -->
+    <section class="equipment" id="equipements">
+        <div class="container">
+            <div class="section-header reveal">
+                <div class="section-label">Moyens</div>
+                <h2>Notre Parc Materiel</h2>
+                <p>Une gamme diversifiee de moyens materiels pour l'execution de toutes vos prestations</p>
+            </div>
+            <div class="equipment-grid">
+                <div class="equip-card reveal" style="transition-delay: 0.05s">
+                    <div class="equip-number"><span class="count-up" data-target="6">0</span></div>
+                    <div class="equip-label">Bulldozers CAT</div>
+                </div>
+                <div class="equip-card reveal" style="transition-delay: 0.1s">
+                    <div class="equip-number"><span class="count-up" data-target="9">0</span></div>
+                    <div class="equip-label">Chargeurs</div>
+                </div>
+                <div class="equip-card reveal" style="transition-delay: 0.15s">
+                    <div class="equip-number"><span class="count-up" data-target="6">0</span></div>
+                    <div class="equip-label">Niveleuses</div>
+                </div>
+                <div class="equip-card reveal" style="transition-delay: 0.2s">
+                    <div class="equip-number"><span class="count-up" data-target="9">0</span></div>
+                    <div class="equip-label">Compacteurs</div>
+                </div>
+                <div class="equip-card reveal" style="transition-delay: 0.25s">
+                    <div class="equip-number"><span class="count-up" data-target="8">0</span></div>
+                    <div class="equip-label">Retro-chargeurs</div>
+                </div>
+                <div class="equip-card reveal" style="transition-delay: 0.3s">
+                    <div class="equip-number">25+</div>
+                    <div class="equip-label">Vehicules pick-up</div>
+                </div>
+                <div class="equip-card reveal" style="transition-delay: 0.35s">
+                    <div class="equip-number">60+</div>
+                    <div class="equip-label">Camions & transport</div>
+                </div>
+                <div class="equip-card reveal" style="transition-delay: 0.4s">
+                    <div class="equip-number"><span class="count-up" data-target="3">0</span></div>
+                    <div class="equip-label">Grues LIEBHERR</div>
+                </div>
+                <div class="equip-card reveal" style="transition-delay: 0.45s">
+                    <div class="equip-number"><span class="count-up" data-target="34">0</span></div>
+                    <div class="equip-label">Groupes electrogenes</div>
+                </div>
+                <div class="equip-card reveal" style="transition-delay: 0.5s">
+                    <div class="equip-number"><span class="count-up" data-target="55">0</span></div>
+                    <div class="equip-label">Cabines Sahariennes</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Methodology Section -->
+    <section class="methodology" id="methodologie">
+        <div class="container">
+            <div class="section-header section-header--center reveal">
+                <div class="section-label">Processus</div>
+                <h2>Notre Methodologie</h2>
+                <p>Une demarche rigoureuse et structuree pour garantir la bonne execution de vos projets</p>
+            </div>
+            <div class="methodology-layout">
+                <div class="methodology-grid">
+                    <div class="method-card reveal" style="transition-delay: 0.05s">
+                        <div class="method-step">1</div>
+                        <div>
+                            <h4>Analyse des besoins</h4>
+                            <p>Analyse detaillee des besoins du client et des documents du projet</p>
+                        </div>
+                    </div>
+                    <div class="method-card reveal" style="transition-delay: 0.1s">
+                        <div class="method-step">2</div>
+                        <div>
+                            <h4>Planification</h4>
+                            <p>Planification et organisation optimale des travaux</p>
+                        </div>
+                    </div>
+                    <div class="method-card reveal" style="transition-delay: 0.15s">
+                        <div class="method-step">3</div>
+                        <div>
+                            <h4>Mobilisation</h4>
+                            <p>Mobilisation des ressources humaines et materielles adaptees</p>
+                        </div>
+                    </div>
+                    <div class="method-card reveal" style="transition-delay: 0.2s">
+                        <div class="method-step">4</div>
+                        <div>
+                            <h4>Suivi d'avancement</h4>
+                            <p>Suivi permanent de l'avancement du chantier</p>
+                        </div>
+                    </div>
+                    <div class="method-card reveal" style="transition-delay: 0.25s">
+                        <div class="method-step">5</div>
+                        <div>
+                            <h4>Controle qualite</h4>
+                            <p>Controle de la qualite des travaux realises</p>
+                        </div>
+                    </div>
+                    <div class="method-card reveal" style="transition-delay: 0.3s">
+                        <div class="method-step">6</div>
+                        <div>
+                            <h4>Coordination</h4>
+                            <p>Coordination continue avec le maitre d'ouvrage et les intervenants</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="methodology-image reveal-right">
+                    <img src="images/galary/WhatsApp Image 2026-02-09 at 8.09.14 PM (3).jpeg" alt="Ouvriers beton arme">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- QSE Section -->
+    <section class="qse">
+        <div class="container">
+            <div class="section-header section-header--center reveal">
+                <div class="section-label">Engagement</div>
+                <h2>Qualite, Securite & Environnement</h2>
+                <p>Des priorites majeures au coeur de chaque projet</p>
+            </div>
+            <div class="qse-grid">
+                <div class="qse-card reveal" style="transition-delay: 0.05s">
+                    <div class="qse-icon">
+                        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+                    </div>
+                    <h4>Hygiene & Securite</h4>
+                    <p>Application stricte des regles d'hygiene et de securite sur chantier</p>
+                </div>
+                <div class="qse-card reveal" style="transition-delay: 0.1s">
+                    <div class="qse-icon">
+                        <svg viewBox="0 0 24 24"><path d="M2 18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v2z"/><path d="M10 15V6a4 4 0 0 1 4-4c1.6 0 3 .9 3.7 2.2"/><path d="M4.6 15C4.2 13.8 4 12.4 4 11c0-3.3 2-6.1 4.8-7.3"/><circle cx="12" cy="11" r="1"/></svg>
+                    </div>
+                    <h4>Equipements EPI</h4>
+                    <p>Port obligatoire des equipements de protection individuelle</p>
+                </div>
+                <div class="qse-card reveal" style="transition-delay: 0.15s">
+                    <div class="qse-icon">
+                        <svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
+                    </div>
+                    <h4>Formation</h4>
+                    <p>Sensibilisation et formation du personnel aux risques professionnels</p>
+                </div>
+                <div class="qse-card reveal" style="transition-delay: 0.2s">
+                    <div class="qse-icon">
+                        <svg viewBox="0 0 24 24"><path d="M12 22c4.97-2.3 8-7 8-12V4l-8-2-8 2v6c0 5 3.03 9.7 8 12z"/><path d="M8 11s1.5 2 4 2 4-2 4-2"/><path d="M12 3v6"/><path d="M9 6.5C9 8.4 10.3 10 12 10s3-1.6 3-3.5"/></svg>
+                    </div>
+                    <h4>Environnement</h4>
+                    <p>Respect des normes environnementales en vigueur</p>
+                </div>
+                <div class="qse-card reveal" style="transition-delay: 0.25s">
+                    <div class="qse-icon">
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l2 2"/><path d="M8 16l1-1"/><path d="M16 16l-1-1"/></svg>
+                    </div>
+                    <h4>Prevention</h4>
+                    <p>Prevention des accidents de travail et reduction des risques</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Section -->
+    <section class="gallery" id="galerie">
+        <div class="container">
+            <div class="section-header section-header--center reveal">
+                <div class="section-label">Realisations</div>
+                <h2>Galerie de nos projets</h2>
+                <p>Decouvrez nos realisations en images, du gros oeuvre aux finitions</p>
+            </div>
+            <div class="gallery-grid">
+                <div class="gallery-item wide reveal" style="transition-delay: 0.05s" onclick="openLightbox(0)">
+                    <img src="images/galary/c1701a96-a332-4767-bf3b-47b35f71b4ae.jpg" alt="Batiment ENSP">
+                    <div class="gallery-item-label"><span>Construction TCE</span></div>
+                </div>
+                <div class="gallery-item tall reveal" style="transition-delay: 0.1s" onclick="openLightbox(1)">
+                    <img src="images/galary/WhatsApp Image 2026-02-09 at 8.09.14 PM (3).jpeg" alt="Travaux beton arme">
+                    <div class="gallery-item-label"><span>Beton Arme</span></div>
+                </div>
+                <div class="gallery-item reveal" style="transition-delay: 0.15s" onclick="openLightbox(2)">
+                    <img src="images/galary/WhatsApp Image 2026-02-09 at 8.09.14 PM (2).jpeg" alt="Entree ENTP">
+                    <div class="gallery-item-label"><span>Poste de garde ENTP</span></div>
+                </div>
+                <div class="gallery-item reveal" style="transition-delay: 0.2s" onclick="openLightbox(3)">
+                    <img src="images/galary/WhatsApp Image 2026-02-09 at 8.08.51 PM.jpeg" alt="Hangar industriel">
+                    <div class="gallery-item-label"><span>Charpente Metallique</span></div>
+                </div>
+                <div class="gallery-item reveal" style="transition-delay: 0.25s" onclick="openLightbox(4)">
+                    <img src="images/galary/WhatsApp Image 2026-02-09 at 8.09.15 PM.jpeg" alt="Dallage industriel">
+                    <div class="gallery-item-label"><span>Dallage Industriel</span></div>
+                </div>
+                <div class="gallery-item wide reveal" style="transition-delay: 0.3s" onclick="openLightbox(5)">
+                    <img src="images/galary/WhatsApp Image 2026-02-09 at 10.01.51 PM.jpeg" alt="Siege ENSP">
+                    <div class="gallery-item-label"><span>Siege ENSP</span></div>
+                </div>
+                <div class="gallery-item reveal" style="transition-delay: 0.35s" onclick="openLightbox(6)">
+                    <img src="images/galary/WhatsApp Image 2026-02-09 at 8.09.13 PM.jpeg" alt="Installation plomberie">
+                    <div class="gallery-item-label"><span>Plomberie</span></div>
+                </div>
+                <div class="gallery-item tall reveal" style="transition-delay: 0.4s" onclick="openLightbox(7)">
+                    <img src="images/galary/WhatsApp Image 2026-02-09 at 8.09.13 PM (2).jpeg" alt="Murs et cloture">
+                    <div class="gallery-item-label"><span>VRD & Clotures</span></div>
+                </div>
+                <div class="gallery-item reveal" style="transition-delay: 0.45s" onclick="openLightbox(8)">
+                    <img src="images/galary/WhatsApp Image 2026-02-09 at 8.09.14 PM (1).jpeg" alt="Hall industriel">
+                    <div class="gallery-item-label"><span>Hall Industriel</span></div>
+                </div>
+                <div class="gallery-item reveal" style="transition-delay: 0.5s" onclick="openLightbox(9)">
+                    <img src="images/galary/WhatsApp Image 2026-02-09 at 8.09.13 PM (1).jpeg" alt="Fondations">
+                    <div class="gallery-item-label"><span>Fondations</span></div>
+                </div>
+                <div class="gallery-item reveal" style="transition-delay: 0.55s" onclick="openLightbox(10)">
+                    <img src="images/galary/WhatsApp Image 2026-02-09 at 8.09.12 PM.jpeg" alt="Cabine saharienne">
+                    <div class="gallery-item-label"><span>Cabine Saharienne</span></div>
+                </div>
+                <div class="gallery-item reveal" style="transition-delay: 0.6s" onclick="openLightbox(11)">
+                    <img src="images/galary/WhatsApp Image 2026-02-09 at 8.08.51 PM (1).jpeg" alt="Hangar interieur">
+                    <div class="gallery-item-label"><span>Finitions Interieur</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Lightbox -->
+    <div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+        <button class="lightbox-close" onclick="closeLightbox(event)">&times;</button>
+        <button class="lightbox-nav lightbox-prev" onclick="navigateLightbox(event, -1)">&#8249;</button>
+        <img id="lightboxImg" src="" alt="">
+        <button class="lightbox-nav lightbox-next" onclick="navigateLightbox(event, 1)">&#8250;</button>
+    </div>
+
+    <!-- Partners Section -->
+    <section class="partners">
+        <div class="container">
+            <div class="section-header section-header--center reveal">
+                <div class="section-label">Partenaires</div>
+                <h2>Ils nous ont fait confiance</h2>
+                <p>Des collaborations solides avec des acteurs majeurs du secteur</p>
+            </div>
+            <div class="partners-track reveal">
+                <div class="partner-item">
+                    <img src="images/ENSP.png" alt="ENSP">
+                    <span>ENSP</span>
+                </div>
+                <div class="partner-item">
+                    <img src="images/Logo_entp.png" alt="ENTP">
+                    <span>ENTP</span>
+                </div>
+                <div class="partner-item">
+                    <img src="images/images.png" alt="INCO">
+                    <span>INCO</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="contact" id="contact">
+        <div class="container">
+            <div class="section-header reveal">
+                <div class="section-label">Contact</div>
+                <h2>Contactez-nous</h2>
+                <p>Nous restons a votre disposition pour toute information complementaire</p>
+            </div>
+            <div class="contact-grid">
+                <div class="contact-info reveal-left">
+                    <div class="contact-item">
+                        <div class="contact-icon">&#9742;</div>
+                        <div>
+                            <h4>Telephone</h4>
+                            <p>+213-796-89-85-64</p>
+                            <p>+213-558-82-03-01</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">&#9993;</div>
+                        <div>
+                            <h4>Email</h4>
+                            <p>batidesert@gmail.com</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">&#9873;</div>
+                        <div>
+                            <h4>Adresse</h4>
+                            <p>Cite ci el houasse 2<br>Hassi Messaoud, Wilaya de Ouargla</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">&#9200;</div>
+                        <div>
+                            <h4>Disponibilite materiel</h4>
+                            <p>Delai de mise a disposition : 7 jours apres signature</p>
+                        </div>
+                    </div>
+                </div>
+                <form class="contact-form reveal-right" onsubmit="event.preventDefault(); alert('Merci! Votre message a ete envoye.');">
+                    <div class="form-row">
+                        <input type="text" placeholder="Votre nom" required>
+                        <input type="email" placeholder="Votre email" required>
+                    </div>
+                    <input type="text" placeholder="Sujet">
+                    <textarea placeholder="Votre message..." required></textarea>
+                    <button type="submit" class="btn btn-primary">Envoyer le message</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-line"></div>
+        </div>
+        <div class="footer-inner">
+            <div class="footer-logo"><img src="assets/WhatsApp Image 2026-02-09 at 8.06.53 PM (1).png" alt="BATIDESERT"></div>
+            <p>&copy; 2025 <span>BATIDESERT</span> Construction & Renovation. Tous droits reserves.</p>
+            <p>Hassi Messaoud, Ouargla</p>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile nav toggle
+        var navToggle = document.getElementById('navToggle');
+        var navLinks = document.getElementById('navLinks');
+
+        navToggle.addEventListener('click', function() {
+            navLinks.classList.toggle('active');
+            navToggle.classList.toggle('active');
+        });
+
+        document.querySelectorAll('.nav-links a').forEach(function(link) {
+            link.addEventListener('click', function() {
+                navLinks.classList.remove('active');
+                navToggle.classList.remove('active');
+            });
+        });
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', function() {
+            var nav = document.getElementById('mainNav');
+            if (window.scrollY > 60) {
+                nav.classList.add('scrolled');
+            } else {
+                nav.classList.remove('scrolled');
+            }
+        });
+
+        // Scroll reveal
+        var revealElements = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
+
+        function checkReveal() {
+            var windowHeight = window.innerHeight;
+            revealElements.forEach(function(el) {
+                var elementTop = el.getBoundingClientRect().top;
+                var revealPoint = windowHeight - 80;
+                if (elementTop < revealPoint) {
+                    el.classList.add('visible');
+                }
+            });
+        }
+
+        window.addEventListener('scroll', checkReveal);
+        window.addEventListener('load', checkReveal);
+
+        // Count-up animation
+        var countElements = document.querySelectorAll('.count-up');
+        var counted = new Set();
+
+        function animateCount(el) {
+            var target = parseInt(el.getAttribute('data-target'));
+            var duration = 1800;
+            var start = 0;
+            var startTime = null;
+
+            function step(timestamp) {
+                if (!startTime) startTime = timestamp;
+                var progress = Math.min((timestamp - startTime) / duration, 1);
+                var eased = 1 - Math.pow(1 - progress, 3);
+                el.textContent = Math.floor(eased * target);
+                if (progress < 1) {
+                    requestAnimationFrame(step);
+                } else {
+                    el.textContent = target;
+                }
+            }
+
+            requestAnimationFrame(step);
+        }
+
+        function checkCountUp() {
+            var windowHeight = window.innerHeight;
+            countElements.forEach(function(el) {
+                if (counted.has(el)) return;
+                var elementTop = el.getBoundingClientRect().top;
+                if (elementTop < windowHeight - 50) {
+                    counted.add(el);
+                    animateCount(el);
+                }
+            });
+        }
+
+        window.addEventListener('scroll', checkCountUp);
+        window.addEventListener('load', checkCountUp);
+
+        // Lightbox
+        var galleryImages = [
+            'images/galary/c1701a96-a332-4767-bf3b-47b35f71b4ae.jpg',
+            'images/galary/WhatsApp Image 2026-02-09 at 8.09.14 PM (3).jpeg',
+            'images/galary/WhatsApp Image 2026-02-09 at 8.09.14 PM (2).jpeg',
+            'images/galary/WhatsApp Image 2026-02-09 at 8.08.51 PM.jpeg',
+            'images/galary/WhatsApp Image 2026-02-09 at 8.09.15 PM.jpeg',
+            'images/galary/WhatsApp Image 2026-02-09 at 10.01.51 PM.jpeg',
+            'images/galary/WhatsApp Image 2026-02-09 at 8.09.13 PM.jpeg',
+            'images/galary/WhatsApp Image 2026-02-09 at 8.09.13 PM (2).jpeg',
+            'images/galary/WhatsApp Image 2026-02-09 at 8.09.14 PM (1).jpeg',
+            'images/galary/WhatsApp Image 2026-02-09 at 8.09.13 PM (1).jpeg',
+            'images/galary/WhatsApp Image 2026-02-09 at 8.09.12 PM.jpeg',
+            'images/galary/WhatsApp Image 2026-02-09 at 8.08.51 PM (1).jpeg'
+        ];
+        var currentIndex = 0;
+
+        function openLightbox(index) {
+            currentIndex = index;
+            document.getElementById('lightboxImg').src = galleryImages[index];
+            document.getElementById('lightbox').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox(e) {
+            if (e.target === document.getElementById('lightbox') || e.target.classList.contains('lightbox-close')) {
+                document.getElementById('lightbox').classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        }
+
+        function navigateLightbox(e, direction) {
+            e.stopPropagation();
+            currentIndex = (currentIndex + direction + galleryImages.length) % galleryImages.length;
+            document.getElementById('lightboxImg').src = galleryImages[currentIndex];
+        }
+
+        document.addEventListener('keydown', function(e) {
+            var lightbox = document.getElementById('lightbox');
+            if (!lightbox.classList.contains('active')) return;
+            if (e.key === 'Escape') {
+                lightbox.classList.remove('active');
+                document.body.style.overflow = '';
+            } else if (e.key === 'ArrowLeft') {
+                navigateLightbox(e, -1);
+            } else if (e.key === 'ArrowRight') {
+                navigateLightbox(e, 1);
+            }
+        });
+    </script>
+</body>
+</html>
